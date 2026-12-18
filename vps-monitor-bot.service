@@ -1,0 +1,29 @@
+[Unit]
+Description=VPS Monitor Telegram Bot (NVIDIA AI Assistant)
+Documentation=file:///home/tama/tg-vps/README.md
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Bot dijalankan sebagai root agar bisa membaca journalctl, log auth/SSH,
+# port/koneksi proses lain, dan mengontrol systemd/Docker sesuai whitelist .env.
+User=root
+Group=root
+WorkingDirectory=/home/tama/tg-vps
+EnvironmentFile=/home/tama/tg-vps/.env
+ExecStart=/home/tama/tg-vps/.venv/bin/python -m bot.main
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=25
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=vps-monitor-bot
+
+# Hardening ringan yang tidak mengganggu akses root ke systemd/Docker/journald
+NoNewPrivileges=false
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
